@@ -1,7 +1,7 @@
-# DivergenceSwap — Engineering Specification (SPECS.md)
+# DivergenceSwap - Engineering Specification (SPECS.md)
 
 **The IL-Swap market: trade impermanent loss as a perpetual swap, settled against the
-DivergenceIndex.** This is "idea 2" — the first consumer of the DivergenceIndex oracle (idea 1).
+DivergenceIndex.** This is "idea 2" - the first consumer of the DivergenceIndex oracle (idea 1).
 
 **Companion to:** `PLAN.md` (build loop & demo storyboard) and, by reference, the idea-1
 docs `DivergenceIndex_MathSpec.md` + idea-1 `SPECS.md` (we consume its `IDivergenceIndex`
@@ -11,10 +11,10 @@ interface and its `getEpochLossFraction`).
 module), the frontend agent, the tester agent (Gemini), and you (orchestrator).
 
 > **Naming:** idea 1 = **DivergenceIndex** (the measurement hook/oracle). idea 2 =
-> **DivergenceSwap** (this — the market + the auto-hedge hook). One product family.
+> **DivergenceSwap** (this - the market + the auto-hedge hook). One product family.
 
 > **Formula id scheme:** idea-1 math uses `(F#)`. idea-2 math (this doc, §5) uses `(G#)`.
-> Test vectors here use `(W#)` to avoid clashing with idea-1's `(V#)`. Signatures in §6–§9
+> Test vectors here use `(W#)` to avoid clashing with idea-1's `(V#)`. Signatures in §6-§9
 > are FROZEN at Phase 0; changes go through Opus + the Decision Log in `PLAN.md`.
 
 ---
@@ -28,31 +28,31 @@ DivergenceSwap turns that number into a **market**:
 - A **hedger** (the LP) goes **long IL**: pays a periodic **premium** (funding) and **receives
   the realized IL** each epoch. The realized leg cancels their pool's IL → the LP becomes
   market-neutral, keeping fee income for a known premium cost.
-- A **speculator** goes **short IL**: collects the premium and pays the realized IL — a yield
+- A **speculator** goes **short IL**: collects the premium and pays the realized IL - a yield
   product that profits in calm markets and underwrites the hedgers.
 - A **backstop vault** ("be the house") provides collateral that absorbs net open-interest
-  imbalance and earns the residual premium — solving the cold-start problem (there is always a
+  imbalance and earns the residual premium - solving the cold-start problem (there is always a
   counterparty) and giving passive depositors a third yield product.
 - An **Auto-Hedge Hook** (a real Uniswap v4 hook) opens/*closes* a correctly-sized long-IL
   position **automatically** when an LP adds/removes liquidity. *Add liquidity → you're hedged.*
 
 It is, precisely, a **perpetual swap on the IL index** with skew-based funding, full margin &
-liquidation, an ERC-4626-style backstop, and a one-click hook UX — settled against idea 1.
+liquidation, an ERC-4626-style backstop, and a one-click hook UX - settled against idea 1.
 
 ---
 
 ## 2. System architecture (four layers)
 
 ```
- LAYER B — Auto-Hedge Hook (v4)                LAYER A — The IL Perp engine
+ LAYER B - Auto-Hedge Hook (v4)                LAYER A - The IL Perp engine
  ┌────────────────────────────┐    opens/closes  ┌──────────────────────────────────────┐
  │ AutoHedgeHook              │ ───position────► │ ILPerpMarket                          │
  │  afterAddLiquidity  ──────┐│                  │  - positions (ERC-6909 long/short)    │
  │  afterRemoveLiquidity ────┤│                  │  - open interest, skew                │
  │  (sizes hedge = LP value) ││                  │  - funding (premium) accrual  (G2,G3) │
  └────────────────────────────┘                  │  - epoch settlement           (G4)    │
-                                                  │  - margin / liquidation       (G5–G7) │
- LAYER C — Reactive automation                    │  - payout cap                 (G8)    │
+                                                  │  - margin / liquidation       (G5-G7) │
+ LAYER C - Reactive automation                    │  - payout cap                 (G8)    │
  ┌────────────────────────────┐   triggers        └───────────────┬──────────────────────┘
  │ SettlementRSC  (per epoch) │ ─────────────────►                │ reads R each epoch
  │ FundingRSC     (interval)  │                                   ▼
@@ -64,7 +64,7 @@ liquidation, an ERC-4626-style backstop, and a one-click hook UX — settled aga
                   │ BackstopVault (4626) │ ◄── absorbs residual OI, earns residual premium (G9)
                   └─────────────────────┘
 
- LAYER D — Flashy real-time dashboard (React): live "P&L cancels" hero chart, funding gauge,
+ LAYER D - Flashy real-time dashboard (React): live "P&L cancels" hero chart, funding gauge,
            position/margin cards, liquidation ticker, cross-chain settlement animation. (§10)
 ```
 
@@ -85,11 +85,11 @@ divergence-swap/
 │   ├── interfaces/
 │   │   ├── IILPerpMarket.sol              # §6.1  FROZEN  (open/close/settle/funding views)
 │   │   ├── IBackstopVault.sol             # §8.1  FROZEN
-│   │   └── IDivergenceIndex.sol           # imported from idea-1 (consumer view) — DO NOT fork logic
+│   │   └── IDivergenceIndex.sol           # imported from idea-1 (consumer view) - DO NOT fork logic
 │   ├── libraries/
-│   │   ├── FundingLib.sol                 # §7.1  (G1–G3) skew + premium + funding payment
+│   │   ├── FundingLib.sol                 # §7.1  (G1-G3) skew + premium + funding payment
 │   │   ├── SettlementLib.sol              # §7.2  (G4, G8) floating leg + payout cap
-│   │   ├── MarginLib.sol                  # §7.3  (G5–G7) equity, margin ratio, liq check
+│   │   ├── MarginLib.sol                  # §7.3  (G5-G7) equity, margin ratio, liq check
 │   │   └── PositionLib.sol                # §7.4  position struct math, PnL accumulation
 │   ├── ILPerpMarket.sol                   # §6  the engine
 │   ├── BackstopVault.sol                  # §8  ERC-4626-style "be the house" (G9)
@@ -103,13 +103,13 @@ divergence-swap/
 │       ├── LiquidationRSC.sol             # §11 Reactive: margin watcher / liq trigger
 │       └── CrossChainSettleRSC.sol        # §11 Reactive: settle a hedge on another chain
 ├── test/
-│   ├── unit/        (FundingLib.t, SettlementLib.t, MarginLib.t → W1–W12)
+│   ├── unit/        (FundingLib.t, SettlementLib.t, MarginLib.t → W1-W12)
 │   ├── integration/ (HedgeCancels.t ← HERO, Liquidation.t, VaultYield.t, AutoHedgeHook.t)
 │   ├── crosschain/  (CrossChainSettle.t)
-│   ├── invariant/   (SolvencyInvariants.t ← J1–J8)
+│   ├── invariant/   (SolvencyInvariants.t ← J1-J8)
 │   └── harness/     (MockDivergenceIndex.sol, PriceScenario.sol, PoolFixture.sol)
 ├── script/          (DeployMarket.s.sol, DeployHook.s.sol, DeployCrosschain.s.sol, SeedDemo.s.sol)
-└── frontend/        (§10 — React dashboard; Vite + wagmi/viem + Recharts)
+└── frontend/        (§10 - React dashboard; Vite + wagmi/viem + Recharts)
 ```
 
 ---
@@ -132,7 +132,7 @@ the returning-team "new code" rule).
 
 ---
 
-## 5. Mechanism & math (the `(G#)` formulas — the economic core)
+## 5. Mechanism & math (the `(G#)` formulas - the economic core)
 
 All values WAD (1e18) unless noted. `N` = position notional (quote terms). `dir = +1` long IL,
 `−1` short IL. Premium/index rates are **annualized fractions** (WAD); realized epoch fractions
@@ -162,10 +162,10 @@ Over a funding interval `Δt_f` (seconds), per position:
 ```
 Long (dir=+1) pays when π>0; short receives. Accrues into the position's `fundingAccrued`.
 (Mechanism: maintain a global cumulative funding index `cumFunding += π·Δt_f/Y`; a position's
-owed funding = `N · (cumFunding_now − cumFunding_at_entry) · dir_sign` — O(1) per position,
+owed funding = `N · (cumFunding_now − cumFunding_at_entry) · dir_sign` - O(1) per position,
 standard perp accounting. See §7.1.)
 
-### 5.4 Epoch settlement — the floating leg (G4)
+### 5.4 Epoch settlement - the floating leg (G4)
 At each epoch boundary, read realized fraction `R = index.getEpochLossFraction(epoch)` (WAD):
 ```
 (G4)  settle_pnl = + dir · N · R
@@ -176,7 +176,7 @@ the position's `realizedPnl` and the counterparties' collateral.
 **Net per-epoch P&L of a position** (the basis): `dir · N · (R − π·ef)`. A long hedger with
 `N = V_pool` nets `fees − N·π·ef` overall (pool IL fully offset). A short nets `N·(π·ef − R)`.
 
-### 5.5 Margin, leverage, liquidation (G5–G7)
+### 5.5 Margin, leverage, liquidation (G5-G7)
 ```
 (G5)  equity = collateral + realizedPnl + unrealizedFunding(+settlement pending)
       marginRatio m = equity / N
@@ -186,7 +186,7 @@ the position's `realizedPnl` and the counterparties' collateral.
 Liquidation closes the position, pays a liquidator bonus from remaining collateral, routes any
 shortfall to the backstop vault (G9). Maintenance margin and bonus are immutables.
 
-### 5.6 Payout cap (G8) — bound short/vault liability
+### 5.6 Payout cap (G8) - bound short/vault liability
 Realized IL is theoretically large; collateral is finite. Cap each epoch's payout to longs:
 ```
 (G8)  payout_to_long ≤ N · payoutCapFrac     (payoutCapFrac e.g. 5e16 = 5% of notional/epoch)
@@ -194,7 +194,7 @@ Realized IL is theoretically large; collateral is finite. Cap each epoch's payou
 Excess realized loss beyond the cap is drawn from the backstop vault, then socialized pro-rata
 across shorts if the vault is exhausted (documented degradation, not a silent failure).
 
-### 5.7 Backstop vault (G9) — "be the house"
+### 5.7 Backstop vault (G9) - "be the house"
 The vault deposits quote collateral, mints ERC-4626 shares, and **takes the residual open
 interest** so there is always a counterparty:
 ```
@@ -226,9 +226,9 @@ the LP's small steady premium buys away all IL variance. **That asymmetry is the
 
 ---
 
-## 6. `ILPerpMarket` — the engine
+## 6. `ILPerpMarket` - the engine
 
-### 6.1 `IILPerpMarket` — FROZEN
+### 6.1 `IILPerpMarket` - FROZEN
 ```solidity
 interface IILPerpMarket {
     struct Position {
@@ -272,7 +272,7 @@ contract ILPerpMarket is IILPerpMarket, ERC6909 {
     IBackstopVault  public immutable vault;
     MarketParams    public immutable p;           // §6.3
     // positionId space split: even ids = long token, odd = short token (ERC-6909 ids), or a
-    // single id per position with isLong stored — implementer choice, document in README.
+    // single id per position with isLong stored - implementer choice, document in README.
 }
 struct MarketParams {
     uint256 piBaseWad;       // π_base anchor (or 0 to derive from idx EMA)
@@ -287,7 +287,7 @@ struct MarketParams {
 }
 ```
 
-### 6.3 Funding accounting (O(1) per position — standard perp pattern)
+### 6.3 Funding accounting (O(1) per position - standard perp pattern)
 Maintain `uint256 cumFundingLongWad` style globals updated in `accrueFunding()`:
 ```
 on accrueFunding():
@@ -303,7 +303,7 @@ Thin, read-only wrapper around idea-1's `IDivergenceIndex`: exposes `realizedFra
 `currentEpoch()`, `divergence()`, `indexBpsEMA()`. It exists so the market depends on a small,
 swappable surface (and so the tester can drop in `MockDivergenceIndex`). **No index math here.**
 
-### 6.5 settleEpoch — idempotent, the heart of (G4)/(G8)
+### 6.5 settleEpoch - idempotent, the heart of (G4)/(G8)
 ```
 on settleEpoch(e):
    require not settled[e]; require e < idx.currentEpoch()   // epoch finalized in idea-1
@@ -314,14 +314,14 @@ on settleEpoch(e):
 ```
 Implementation note: settle on the **netted** book (matched long/short OI settle peer-to-peer;
 the imbalance settles against the vault). Iterate-free design: settle at the aggregate level and
-let each position realize its share lazily on interaction via the cumulative indices — preferred
+let each position realize its share lazily on interaction via the cumulative indices - preferred
 for gas. Document whichever approach is chosen.
 
 ---
 
-## 7. Libraries (pure — unit-tested directly by the tester)
+## 7. Libraries (pure - unit-tested directly by the tester)
 
-### 7.1 `FundingLib` — (G1–G3)
+### 7.1 `FundingLib` - (G1-G3)
 ```solidity
 library FundingLib {
     function skew(uint256 oiLong, uint256 oiShort) internal pure returns (int256 sWad);      // G1
@@ -333,7 +333,7 @@ library FundingLib {
 Tests: **W1** (skew bounds incl. zero-OI), **W2** (π clamps; sign flips when shorts crowded),
 **W3** (cumulative funding delta over an interval).
 
-### 7.2 `SettlementLib` — (G4, G8)
+### 7.2 `SettlementLib` - (G4, G8)
 ```solidity
 library SettlementLib {
     function settlePnl(bool isLong, uint256 N, uint256 R_wad) internal pure returns (int256);   // G4
@@ -343,7 +343,7 @@ library SettlementLib {
 ```
 Tests: **W4** (long +N·R, short −N·R), **W5** (cap binds; overflow computed).
 
-### 7.3 `MarginLib` — (G5–G7)
+### 7.3 `MarginLib` - (G5-G7)
 ```solidity
 library MarginLib {
     function equity(uint256 collateral, int256 realizedPnl, int256 unrealizedWad)
@@ -361,9 +361,9 @@ Position PnL accumulation, funding-owed from cumulative indices, close-out equit
 
 ---
 
-## 8. `BackstopVault` — "be the house" (G9)
+## 8. `BackstopVault` - "be the house" (G9)
 
-### 8.1 `IBackstopVault` — FROZEN (ERC-4626-shaped)
+### 8.1 `IBackstopVault` - FROZEN (ERC-4626-shaped)
 ```solidity
 interface IBackstopVault {
     function deposit(uint256 assets, address receiver) external returns (uint256 shares);
@@ -382,7 +382,7 @@ redeem share math), **W12** (shortfall coverage reduces assets; share price drop
 
 ---
 
-## 9. `AutoHedgeHook` — the v4 hook (hook requirement + the killer UX)
+## 9. `AutoHedgeHook` - the v4 hook (hook requirement + the killer UX)
 
 A v4 hook that makes LPing IL-neutral with zero extra clicks. Permissions:
 `afterAddLiquidity`, `afterRemoveLiquidity`, and `afterInitialize` (to bind the market). All
@@ -403,23 +403,23 @@ contract AutoHedgeHook is BaseHook {
 Design notes:
 - The hook **opts in**: LPs set an allowance / collateral budget for auto-hedging; the hook
   never pulls funds the LP didn't authorize (and per the action rules, hedge sizing is bounded
-  by that pre-authorized budget — no surprise leverage).
+  by that pre-authorized budget - no surprise leverage).
 - Sizing uses the index's reference price (idea-1 `IDivergenceIndex`) to value the added
   liquidity in quote terms → `notional`.
 - This is genuinely a hook (acts in the liquidity lifecycle) **and** the flashiest line in the
   pitch: *"Add liquidity on Uniswap and you're automatically hedged against impermanent loss."*
-Tests: **AutoHedgeHook.t** — add liquidity ⇒ a long position of matching notional exists; remove
+Tests: **AutoHedgeHook.t** - add liquidity ⇒ a long position of matching notional exists; remove
 ⇒ it closes; the combined pool+hedge P&L over a price move is ≈ flat (the integration hero, W-HERO).
 
 ---
 
-## 10. Frontend — the flashy real-time dashboard (Layer D)
+## 10. Frontend - the flashy real-time dashboard (Layer D)
 
 **Stack:** Vite + TypeScript, `wagmi`/`viem` for chain reads + event subscriptions,
 `@tanstack/react-query` for polling/caching, Recharts (or visx) for charts, Tailwind for styling.
 Read the idea-1 `frontend-design` skill conventions for visual polish before building.
 
-**Data sources (all on-chain events + views — no backend needed):**
+**Data sources (all on-chain events + views - no backend needed):**
 - idea-1 `IndexUpdated`, `DivergenceUpdated`, `EpochFinalized`
 - idea-2 `PositionOpened/Closed`, `FundingAccrued`, `EpochSettled`, `Liquidation`, vault `Deposit/Redeem`
 - views: `premiumRate()`, `skew()`, `openInterest()`, `marginRatio()`, `sharePrice()`,
@@ -427,41 +427,41 @@ Read the idea-1 `frontend-design` skill conventions for visual polish before bui
 
 **The five screens / panels (the demo is driven by these):**
 
-1. **HERO — "Your IL, neutralized."** A single time-series chart with three lines: the LP's
+1. **HERO - "Your IL, neutralized."** A single time-series chart with three lines: the LP's
    **pool P&L** (sinks as IL accrues, red), the **hedge P&L** (rises, green), and the **net**
    (a near-flat line, bold). As the operator pushes the price on the fork, the red and green
    diverge and the net stays flat. This is the screenshot that wins the room. Animate the net
    line glowing when |net| < epsilon.
 2. **Funding gauge & skew.** A radial gauge for `premiumRate()` (the live price of IL protection)
-   and a skew bar (longs vs shorts). When hedgers pile in during the demo, the gauge ticks up —
+   and a skew bar (longs vs shorts). When hedgers pile in during the demo, the gauge ticks up -
    *visible price discovery.*
 3. **Position cards.** Long & short cards with notional, collateral, live `marginRatio()` as a
    colored bar (green→amber→red), realized + unrealized PnL, funding accrued. A short card driven
    toward liquidation goes amber then red.
-4. **Liquidation ticker.** A live feed/toast stream of `Liquidation` events — when the over-
+4. **Liquidation ticker.** A live feed/toast stream of `Liquidation` events - when the over-
    leveraged short blows up on an IL spike, a card flashes and a toast fires. Exciting, real.
 5. **Backstop vault & cross-chain.** Vault APY / `sharePrice()` sparkline; and a **cross-chain
-   settlement animation**: a mainnet LP's hedge settling via the Reactive callback on the L2 —
+   settlement animation**: a mainnet LP's hedge settling via the Reactive callback on the L2 -
    show the event hop from chain A to chain B with an animated arc (the Reactive sponsor flex).
 
-**Build priority:** Panel 1 (HERO) first and standalone — it can demo against `MockDivergenceIndex`
-before the full stack is live. Panels 2–5 layer on. The frontend agent owns this in parallel with
+**Build priority:** Panel 1 (HERO) first and standalone - it can demo against `MockDivergenceIndex`
+before the full stack is live. Panels 2-5 layer on. The frontend agent owns this in parallel with
 contracts, reading only the FROZEN ABIs.
 
 ---
 
-## 11. Reactive automation (Layer C — your RC strength; specify event/callback shapes only)
+## 11. Reactive automation (Layer C - your RC strength; specify event/callback shapes only)
 
 | RSC | Watches | Triggers (callback) |
 |---|---|---|
-| `SettlementRSC` | idea-1 `EpochFinalized(epochId)` | `ILPerpMarket.settleEpoch(epochId)` — settle the instant the index finalizes an epoch |
+| `SettlementRSC` | idea-1 `EpochFinalized(epochId)` | `ILPerpMarket.settleEpoch(epochId)` - settle the instant the index finalizes an epoch |
 | `FundingRSC` | a time/interval cadence (or block cron) | `ILPerpMarket.accrueFunding()` |
 | `LiquidationRSC` | `DivergenceUpdated` / price moves / margin telemetry events | `ILPerpMarket.liquidate(positionId)` for under-margin positions |
-| `CrossChainSettleRSC` | idea-1 `EpochFinalized` on chain A | settle a hedger's position on chain B (cross-chain IL settlement — the headline cross-chain demo) |
+| `CrossChainSettleRSC` | idea-1 `EpochFinalized` on chain A | settle a hedger's position on chain B (cross-chain IL settlement - the headline cross-chain demo) |
 
 The hook/market emit enough telemetry (margin warnings, epoch boundaries) for the watchers. RSC
 internals follow Reactive templates (Workshop 7); only the event subscribed and the callback
-invoked are specified here. **This is the load-bearing partner integration — README must point to
+invoked are specified here. **This is the load-bearing partner integration - README must point to
 these files + lines.**
 
 ---
@@ -489,21 +489,21 @@ error HedgeBudgetExceeded();       // AutoHedgeHook authorization bound
 
 ## 13. Test-harness spec (tester's targets)
 
-- **`MockDivergenceIndex.sol`** — implements idea-1 `IDivergenceIndex`; lets the tester set
+- **`MockDivergenceIndex.sol`** - implements idea-1 `IDivergenceIndex`; lets the tester set
   `realizedFraction[epoch]`, `currentEpoch`, `divergence`, `indexBpsEMA` directly. Decouples
   idea-2 tests from idea-1 internals (and unblocks the frontend HERO panel early).
-- **`PriceScenario.sol`** — scripts a deterministic price path + the corresponding realized-IL
+- **`PriceScenario.sol`** - scripts a deterministic price path + the corresponding realized-IL
   fractions, so `HedgeCancels.t` can assert the net P&L stays within epsilon across the path.
-- **`PoolFixture.sol`** — v4 `Deployers` wrapper deploying a pool + `AutoHedgeHook` + market +
+- **`PoolFixture.sol`** - v4 `Deployers` wrapper deploying a pool + `AutoHedgeHook` + market +
   vault + mock index, with `addLiquidity/removeLiquidity/swap/warp` helpers.
 
 **Hero integration test `HedgeCancels.t` (W-HERO):** add LP liquidity (auto-hedge opens), run the
 price scenario producing known IL, settle each epoch against the mock index, assert
 `|poolPnL + hedgePnL| ≤ epsilon · notional` across the whole path. This is idea-2's V14-equivalent
-— the proof the product works, and the basis of the HERO panel.
+- the proof the product works, and the basis of the HERO panel.
 
-**Solvency invariants `J1–J8` (fuzz):** for random sequences of open/close/swap/settle/liquidate/
-deposit/redeem —
+**Solvency invariants `J1-J8` (fuzz):** for random sequences of open/close/swap/settle/liquidate/
+deposit/redeem -
 J1 Σ(all position equity) + vault assets == total collateral deposited − fees paid (conservation);
 J2 a position can never withdraw more than its equity; J3 `settleEpoch` is idempotent per epoch;
 J4 funding is zero-sum across longs+shorts+vault each interval; J5 a liquidated position's

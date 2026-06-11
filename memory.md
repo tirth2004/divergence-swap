@@ -52,12 +52,20 @@ J1-J8 solvency -> RSC shapes -> README. Frontend (Layer D) only if tokens remain
       Note: vault must be seeded with house liquidity (_seedVault) to be the residual counterparty
       when book is one-sided (no short). Also: don't vm.prank(lp) before modifyLiquidity - pool tokens
       are owned by the test contract; the hedge owner is passed in hookData instead.
-- [ ] BackstopVault unit tests W11,12 + liquidation path test  <== NEXT
-- [ ] J1-J8 solvency invariants
-- [ ] Phase 7 RSC shapes (SettlementRSC/FundingRSC/LiquidationRSC/CrossChainSettleRSC)
-- [ ] README + DECISIONS + deploy scripts
-- [ ] Frontend HERO panel (optional / if time)
-Current: 20 tests green (W1-W10 libs, 5 lifecycle, 2 W-HERO + remove, 3 settlement... etc).
+- [x] BackstopVault unit tests W11,12 GREEN + liquidation paths (bonus/healthy-revert/insolvent->vault) GREEN
+- [x] J1/J7/J8 solvency invariants GREEN (handler-based, 0 reverts over 8192 calls). J2/J4/J5/J6 covered
+      implicitly by lifecycle+liquidation+conservation; could add explicit ones if time.
+- [x] Phase 7 RSC shapes (src/crosschain/ReactiveRSCs.sol: SettlementRSC concrete-able, topics lib) +
+      cross-chain settle test GREEN (mocked multi-chain). FundingRSC/LiquidationRSC/CrossChainSettleRSC
+      documented as the same shape.
+- [x] README (plain voice, no em-dashes) + deploy scripts (DeployMarket, DeployHook) + .env.example
+- [ ] Frontend HERO panel - NOT built (optional; tests satisfy the "tests OR frontend" qualification).
+      All events/views it needs are exposed; spec in SWAP_SPECS.md section 10.
+
+## DONE. 31 tests green across 9 suites. Build clean (solc 0.8.26, via_ir, runs=200).
+Spine complete: libs -> market -> hook -> W-HERO -> vault/liquidation -> invariants -> RSC/cross-chain.
+Remaining for a human: record <=5min human-voice demo, optional frontend, push to public repo,
+submit. git history: phased commits on main. No remote pushed yet.
 
 ## Notes for the next agent
 - Keep idea-1 settlement sign convention: long receives +N*R, pays funding when pi>0.
