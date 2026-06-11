@@ -44,9 +44,11 @@ J1-J8 solvency -> RSC shapes -> README. Frontend (Layer D) only if tokens remain
 - [x] interfaces: IILPerpMarket, IBackstopVault, IDivergenceIndex (consumer), MarketParams (demo/prod)
 - [x] Phase 1 libs: FundingLib (G1-3), SettlementLib (G4,G8)  -> W1-W5 GREEN
 - [x] Phase 2 libs: MarginLib (G5-7), PositionLib  -> W6-W10 GREEN (13 unit tests pass)
-- [ ] Phase 3 ILPerpMarket assembly + IndexConsumer + MockDivergenceIndex -> lifecycle test  <== NEXT
-- [ ] Phase 4 AutoHedgeHook + PoolFixture + PriceScenario -> W-HERO
-- [ ] Phase 6 BackstopVault (W11,12) + liquidation path
+- [x] Phase 3 ILPerpMarket + IndexConsumer + MockDivergenceIndex -> lifecycle GREEN (5 tests:
+      settlement basis, funding long-pays-short, open/settle/close conservation, leverage cap, payout cap)
+- [x] BackstopVault written (deposit/redeem/coverShortfall/takeResidual, residual MTM). W11/W12 tests TODO.
+- [ ] Phase 4 AutoHedgeHook + PoolFixture + PriceScenario -> W-HERO  <== NEXT (the proof of product)
+- [ ] BackstopVault unit tests W11,12 + liquidation path test
 - [ ] J1-J8 solvency invariants
 - [ ] Phase 7 RSC shapes (SettlementRSC/FundingRSC/LiquidationRSC/CrossChainSettleRSC)
 - [ ] README + DECISIONS + deploy scripts
