@@ -41,10 +41,10 @@ J1-J8 solvency -> RSC shapes -> README. Frontend (Layer D) only if tokens remain
 
 ## STATUS / TODO  (update this every chunk)
 - [x] Phase 0 scaffold: dirs, foundry.toml, remappings, vendored base, copied lib, memory.md
-- [ ] interfaces: IILPerpMarket, IBackstopVault, IDivergenceIndex (consumer), MarketParams, events/errors
-- [ ] Phase 1 libs: FundingLib (G1-3), SettlementLib (G4,G8)  -> W1-W5
-- [ ] Phase 2 libs: MarginLib (G5-7), PositionLib  -> W6-W10
-- [ ] Phase 3 ILPerpMarket assembly + IndexConsumer + MockDivergenceIndex -> lifecycle test
+- [x] interfaces: IILPerpMarket, IBackstopVault, IDivergenceIndex (consumer), MarketParams (demo/prod)
+- [x] Phase 1 libs: FundingLib (G1-3), SettlementLib (G4,G8)  -> W1-W5 GREEN
+- [x] Phase 2 libs: MarginLib (G5-7), PositionLib  -> W6-W10 GREEN (13 unit tests pass)
+- [ ] Phase 3 ILPerpMarket assembly + IndexConsumer + MockDivergenceIndex -> lifecycle test  <== NEXT
 - [ ] Phase 4 AutoHedgeHook + PoolFixture + PriceScenario -> W-HERO
 - [ ] Phase 6 BackstopVault (W11,12) + liquidation path
 - [ ] J1-J8 solvency invariants
