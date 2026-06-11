@@ -47,12 +47,17 @@ J1-J8 solvency -> RSC shapes -> README. Frontend (Layer D) only if tokens remain
 - [x] Phase 3 ILPerpMarket + IndexConsumer + MockDivergenceIndex -> lifecycle GREEN (5 tests:
       settlement basis, funding long-pays-short, open/settle/close conservation, leverage cap, payout cap)
 - [x] BackstopVault written (deposit/redeem/coverShortfall/takeResidual, residual MTM). W11/W12 tests TODO.
-- [ ] Phase 4 AutoHedgeHook + PoolFixture + PriceScenario -> W-HERO  <== NEXT (the proof of product)
-- [ ] BackstopVault unit tests W11,12 + liquidation path test
+- [x] Phase 4 AutoHedgeHook + PoolFixture -> W-HERO GREEN. test_WHERO_hedgeCancelsIL: poolPnl -6000,
+      hedgePnl +5999.97, net -34 (just premium) << 1% of N. remove-closes-hedge also green.
+      Note: vault must be seeded with house liquidity (_seedVault) to be the residual counterparty
+      when book is one-sided (no short). Also: don't vm.prank(lp) before modifyLiquidity - pool tokens
+      are owned by the test contract; the hedge owner is passed in hookData instead.
+- [ ] BackstopVault unit tests W11,12 + liquidation path test  <== NEXT
 - [ ] J1-J8 solvency invariants
 - [ ] Phase 7 RSC shapes (SettlementRSC/FundingRSC/LiquidationRSC/CrossChainSettleRSC)
 - [ ] README + DECISIONS + deploy scripts
 - [ ] Frontend HERO panel (optional / if time)
+Current: 20 tests green (W1-W10 libs, 5 lifecycle, 2 W-HERO + remove, 3 settlement... etc).
 
 ## Notes for the next agent
 - Keep idea-1 settlement sign convention: long receives +N*R, pays funding when pi>0.
