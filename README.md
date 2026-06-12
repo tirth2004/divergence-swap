@@ -81,6 +81,47 @@ shorts, and the vault.
 | [`adapters/IndexConsumer.sol`](src/adapters/IndexConsumer.sol) | thin reader of the idea-1 index |
 | [`crosschain/ReactiveRSCs.sol`](src/crosschain/ReactiveRSCs.sol) | the Reactive automation shapes |
 
+## The Uniswap v4 hook
+
+**The hook is [`src/hooks/AutoHedgeHook.sol`](src/hooks/AutoHedgeHook.sol).** It is a real Uniswap v4
+hook (`AutoHedgeHook is BaseHook`) attached to the pool, and it is the feature that makes the whole
+product one click: **add liquidity, and you are automatically hedged against impermanent loss.**
+
+It acts in the liquidity lifecycle, so its permissions are exactly:
+
+| Permission | What the hook does there |
+|---|---|
+| `afterAddLiquidity` | Reads the LP's desired hedge from `hookData`, then opens a notional-matched **long-IL** position in the `ILPerpMarket` on the LP's behalf, funded from a pre-posted collateral budget. Stores the position under the LP's key. (`_afterAddLiquidity`) |
+| `afterRemoveLiquidity` | Closes that LP's hedge proportionally and credits the payout back to the LP's budget. (`_afterRemoveLiquidity`) |
+
+All other hook flags are off. Because v4 encodes permissions in the contract address, the hook is
+deployed to a **mined CREATE2 address** (see `test/harness/PoolFixture.sol` and
+`script/DeployHook.s.sol`, both using `HookMiner`); the constructor's `BaseHook` check rejects any
+address that does not carry these two flags.
+
+How the pieces connect:
+
+```
+LP adds liquidity to the v4 pool
+        │  PoolManager calls back
+        ▼
+AutoHedgeHook.afterAddLiquidity  ──opens──►  ILPerpMarket.openPosition(long, N, collateral)
+        │                                          (the hedge that receives the realized IL)
+LP removes liquidity
+        ▼
+AutoHedgeHook.afterRemoveLiquidity ──closes──►  ILPerpMarket.closePosition(id)  ──► budget refunded
+```
+
+Safety: the hook is **opt-in and budget-bounded**. An LP calls `setBudget(amount)` to pre-post the
+collateral the hook may spend; the hook can never pull or risk more than that budget
+(`HedgeBudgetExceeded`). It never touches the LP's pool tokens, only the hedge collateral they
+explicitly posted.
+
+Where to see it work: the hook is exercised end to end in
+[`test/integration/HedgeCancels.t.sol`](test/integration/HedgeCancels.t.sol) (W-HERO), where adding
+liquidity through the real pool fires `afterAddLiquidity`, opens the hedge, and the pool loss and
+hedge gain then cancel across the IL path.
+
 ## Partner integrations and where they live in code
 
 - Reactive Network, the load-bearing automation. The shapes are in
